@@ -1,0 +1,24 @@
+import heapq
+
+class Solution:
+    def maxAverageRatio(self, classes, extraStudents):
+        # explicit float casts to be extra-safe
+        def gain(p, t):
+            return (float(p) + 1.0) / (float(t) + 1.0) - float(p) / float(t)
+
+        # build max-heap (store negative gain so heapq acts like max-heap)
+        heap = [(-gain(p, t), p, t) for p, t in classes]
+        heapq.heapify(heap)
+
+        for _ in range(extraStudents):
+            negg, p, t = heapq.heappop(heap)   # pop best class
+            p += 1
+            t += 1
+            heapq.heappush(heap, (-gain(p, t), p, t))  # IMPORTANT: push updated class back
+
+        total = 0.0
+        while heap:
+            _, p, t = heapq.heappop(heap)
+            total += float(p) / float(t)
+
+        return total / len(classes)
